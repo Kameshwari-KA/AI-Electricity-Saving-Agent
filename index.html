@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <title>AI Electricity Saving Agent</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f4f7;
+            margin: 0;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .dashboard {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .cards {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            width: 200px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            margin-bottom: 10px;
+        }
+
+        .section {
+            background: white;
+            margin-top: 25px;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .warning {
+            font-size: 18px;
+        }
+
+        .recommendation {
+            font-size: 18px;
+        }
+
+        canvas {
+            max-height: 400px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <h1>⚡ AI Electricity Saving Agent</h1>
+
+
+    <!-- Summary Cards -->
+
+    <div class="cards">
+
+        <div class="card">
+
+            <h2>⚡</h2>
+
+            <h3>Total Usage</h3>
+
+            <p>
+                {{ "%.2f"|format(total_units) }} Units
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <h2>❄️</h2>
+
+            <h3>Highest Consumer</h3>
+
+            <p>
+                {{ highest_device }}
+            </p>
+
+            <p>
+                {{ "%.2f"|format(highest_usage) }} Units
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <h2>💰</h2>
+
+            <h3>Estimated Cost</h3>
+
+            <p>
+                ₹{{ "%.2f"|format(estimated_cost) }}
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Usage Status -->
+
+    <div class="section">
+
+        <h2>📈 Usage Status</h2>
+
+        <p class="warning">
+            ⚠️ {{ usage_status }}
+        </p>
+
+    </div>
+    
+<div class="section">
+
+    <h2>⚡ Check Your Device</h2>
+
+    <form action="/analyze" method="POST">
+
+        <label for="device">Device:</label>
+
+        <select name="device" id="device" required>
+            <option value="AC">AC</option>
+            <option value="Fan">Fan</option>
+            <option value="Light">Light</option>
+            <option value="Computer">Computer</option>
+        </select>
+
+        <br><br>
+
+        <label for="usage">Usage:</label>
+
+        <input
+            type="number"
+            name="usage"
+            id="usage"
+            placeholder="Enter usage"
+            min="0"
+            step="0.01"
+            required
+        >
+
+        <br><br>
+
+        <button type="submit">Analyze</button>
+
+    </form>
+
+</div>
+    <!-- Device Usage Chart -->
+
+    <div class="section">
+
+        <h2>📊 Electricity Usage by Device</h2>
+
+        <canvas id="usageChart"></canvas>
+
+    </div>
+
+
+    <!-- Daily Usage Chart -->
+
+    <div class="section">
+
+        <h2>📈 Daily Electricity Usage</h2>
+
+        <canvas id="dailyChart"></canvas>
+
+    </div>
+
+     
+    
+    <!-- AI Agent Decision -->
+
+    <div class="section">
+
+        <h2>🤖 AI Agent Decision</h2>
+
+        <p>
+            {{ agent_decision }}
+        </p>
+
+    </div>
+
+
+    <!-- AI Recommendation -->
+
+    <div class="section">
+
+        <h2>💡 AI Recommendation</h2>
+
+        <p class="recommendation">
+            {{ recommendation }}
+        </p>
+
+    </div>
+
+
+    <!-- Estimated Saving -->
+
+    <div class="section">
+
+        <h2>💰 Estimated Saving</h2>
+
+        <p>
+
+            Possible Energy Saving:
+
+            <strong>
+                {{ "%.2f"|format(estimated_saving_units) }} Units
+            </strong>
+
+        </p>
+
+
+        <p>
+
+            Possible Money Saving:
+
+            <strong>
+                ₹{{ "%.2f"|format(estimated_saving_money) }}
+            </strong>
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- Charts -->
+
+<script>
+
+    // Device usage data from Flask
+
+    const deviceNames = {{ device_names | tojson | safe }};
+    const deviceValues = {{ device_values | tojson | safe }};
+
+
+    // Device Usage Bar Chart
+
+    const ctx = document.getElementById("usageChart");
+
+    new Chart(ctx, {
+
+        type: "bar",
+
+        data: {
+
+            labels: deviceNames,
+
+            datasets: [{
+
+                label: "Electricity Usage (Units)",
+
+                data: deviceValues
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true
+
+        }
+
+    });
+
+
+    // Daily usage data from Flask
+
+    const dailyDates = {{ daily_dates | tojson | safe }};
+    const dailyValues = {{ daily_values | tojson | safe }};
+
+
+    // Daily Usage Line Chart
+
+    const dailyCtx = document.getElementById("dailyChart");
+
+    new Chart(dailyCtx, {
+
+        type: "line",
+
+        data: {
+
+            labels: dailyDates,
+
+            datasets: [{
+
+                label: "Daily Usage (Units)",
+
+                data: dailyValues,
+
+                tension: 0.3
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true
+
+        }
+
+    });
+
+</script>
+
+
+</body>
+</html>

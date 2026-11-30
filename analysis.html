@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>AI Analysis</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f4f7;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .result {
+            max-width: 600px;
+            margin: 50px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .info {
+            font-size: 18px;
+            margin-top: 15px;
+        }
+
+        .recommendation {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #f2f4f7;
+            border-radius: 10px;
+            font-size: 18px;
+        }
+
+        .back {
+            display: block;
+            margin-top: 25px;
+            text-align: center;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="result">
+
+    <h1>🤖 AI Analysis</h1>
+
+    <p class="info">
+        <strong>Device:</strong> {{ device }}
+    </p>
+
+    <p class="info">
+        <strong>Usage:</strong> {{ usage }} units
+    </p>
+
+    <p class="info">
+    <strong>Usage Level:</strong> {{ usage_level }}
+</p>
+    <p class="info">
+    <strong>Average Usage:</strong> 
+    {{ "%.2f"|format(average_usage) }} units
+</p>
+
+<p class="info">
+    <strong>Usage Status:</strong> 
+    {{ usage_status }}
+</p>
+    <div class="recommendation">
+
+        <strong>💡 Recommendation:</strong>
+
+        <p>
+            {{ recommendation }}
+        </p>
+
+    </div>
+    
+    <div class="recommendation">
+
+    <strong>🎯 Suggested Action:</strong>
+
+    <p>
+        {{ suggested_action }}
+    </p>
+
+</div>
+ <div class="recommendation">
+
+    <strong>💰 Estimated Monthly Saving:</strong>
+
+    <p>
+        {{ "%.2f"|format(monthly_saving_units) }} units/month
+    </p>
+
+    <p>
+        ₹{{ "%.2f"|format(monthly_saving_money) }} per month
+    </p>
+
+</div>
+    <a class="back" href="/">
+        ⬅ Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+
+</html>
